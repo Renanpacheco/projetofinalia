@@ -1,0 +1,86 @@
+
+[
+  {
+    "id": 1,
+    "categoria": "programacao",
+    "assunto": "Node.js",
+    "pergunta": "O que é Node.js?",
+    "palavras_chave": [
+      "node.js",
+      "node",
+      "javascript",
+      "servidor",
+      "runtime"
+    ],
+    "resposta": "Node.js é um ambiente de execução JavaScript que permite executar código JavaScript fora do navegador. É muito utilizado para desenvolver servidores, APIs e aplicações backend."
+  },
+  {
+    "id": 2,
+    "categoria": "programacao",
+    "assunto": "API REST",
+    "pergunta": "O que é uma API REST?",
+    "palavras_chave": [
+      "api",
+      "rest",
+      "endpoint",
+      "http",
+      "requisição"
+    ],
+    "resposta": "Uma API REST é uma interface de comunicação entre sistemas que utiliza os princípios REST e normalmente o protocolo HTTP. Ela utiliza métodos como GET, POST, PUT e DELETE para acessar e manipular recursos."
+  },
+  {
+    "id": 3,
+    "categoria": "programacao",
+    "assunto": "JavaScript",
+    "pergunta": "O que é JavaScript?",
+    "palavras_chave": [
+      "javascript",
+      "js",
+      "linguagem",
+      "programação"
+    ],
+    "resposta": "JavaScript é uma linguagem de programação utilizada no desenvolvimento web. Pode ser executada nos navegadores e também no backend através de ambientes como Node.js."
+  },
+  {
+    "id": 4,
+    "categoria": "redes",
+    "assunto": "DNS",
+    "pergunta": "O que é DNS?",
+    "palavras_chave": [
+      "dns",
+      "domínio",
+      "ip",
+      "endereço",
+      "servidor"
+    ],
+    "resposta": "DNS significa Domain Name System. É um sistema responsável por traduzir nomes de domínio, como exemplo.com, em endereços IP utilizados para localizar servidores na rede."
+  },
+  {
+    "id": 5,
+    "categoria": "software",
+    "assunto": "Git",
+    "pergunta": "O que é Git?",
+    "palavras_chave": [
+      "git",
+      "github",
+      "versionamento",
+      "commit",
+      "repositório"
+    ],
+    "resposta": "Git é um sistema de controle de versão distribuído. Ele permite acompanhar alterações no código, criar branches e recuperar versões anteriores de um projeto."
+  },
+  {
+    "id": 6,
+    "categoria": "desenvolvimento_jogos",
+    "assunto": "Game Engine",
+    "pergunta": "O que é uma Game Engine?",
+    "palavras_chave": [
+      "game engine",
+      "engine",
+      "motor de jogo",
+      "jogos",
+      "desenvolvimento de jogos"
+    ],
+    "resposta": "Uma Game Engine é um conjunto de ferramentas e recursos utilizados para desenvolver jogos. Ela pode oferecer sistemas de renderização, física, áudio, animação e gerenciamento de cenas."
+  }
+]
