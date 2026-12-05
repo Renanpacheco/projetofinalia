@@ -83,44 +83,44 @@ const classificationFormat = {
     additionalProperties: false
 };
 
-export async function classifyMessage(message) {
+export async function classifyMessage(message, history = []) {
     const response = await ollama.chat({
         model: MODEL,
         messages: [
-            {
-                role: 'system',
-                content: `
-                    Você é um classificador de suporte técnico.
+    {
+        role: 'system',
+        content: `
+            Você é um classificador de suporte técnico.
 
-                    Analise a mensagem e classifique corretamente.
+            Analise a mensagem atual considerando
+            o histórico da conversa.
 
-                    REGRAS DE CATEGORIA:
+            REGRAS DE CATEGORIA:
 
-                    - programacao: linguagens, código, APIs e programação.
-                    - redes: DNS, IP, internet, roteadores e protocolos.
-                    - hardware: computadores, memória e componentes.
-                    - software: sistemas operacionais e aplicativos.
-                    - desenvolvimento_jogos: criação de jogos e engines.
-                    - outros: assuntos fora dessas categorias.
+            - programacao: linguagens, código, APIs e programação.
+            - redes: DNS, IP, internet, roteadores e protocolos.
+            - hardware: computadores, memória e componentes.
+            - software: sistemas operacionais e aplicativos.
+            - desenvolvimento_jogos: criação de jogos e engines.
+            - outros: assuntos fora dessas categorias.
 
-                    REGRAS:
+            REGRAS:
 
-                    - Identifique o assunto principal.
-                    - Não confunda uma pergunta sobre redes
-                      com uma pergunta sobre programação.
-                    - Classifique a intenção de acordo com a mensagem.
-                    - Se o usuário demonstrar dificuldade,
-                      classifique como problema.
-                    - Use somente os valores permitidos.
-                    - Todos os campos são obrigatórios.
-                    - Não inclua explicações fora do JSON.
-                `
-            },
-            {
-                role: 'user',
-                content: message
-            }
-        ],
+            - Considere o contexto das mensagens anteriores.
+            - Se a mensagem atual for uma continuação,
+              identifique o assunto da conversa anterior.
+            - Não classifique uma pergunta de continuação
+              como "outros" apenas por ser curta.
+            - Utilize somente os valores permitidos.
+            - Retorne todos os campos obrigatórios.
+        `
+    },
+    ...history.slice(-6),
+    {
+        role: 'user',
+        content: message
+    }
+],
         format: classificationFormat,
         stream: false,
         options: {
@@ -131,6 +131,12 @@ export async function classifyMessage(message) {
 
     const json = JSON.parse(response.message.content);
 
-    // Validação final obrigatória
-    return ClassificationSchema.parse(json);
+return {
+    classification: ClassificationSchema.parse(json),
+
+    usage: {
+        promptTokens: response.prompt_eval_count ?? 0,
+        completionTokens: response.eval_count ?? 0
+    }
+};
 }

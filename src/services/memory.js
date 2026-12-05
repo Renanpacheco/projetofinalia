@@ -1,10 +1,9 @@
 
 import { randomUUID } from 'node:crypto';
 
-// Armazenamento das conversas em memória
 const conversations = new Map();
+const usageBySession = new Map();
 
-// Limite inicial de 10 mensagens por sessão
 const MAX_MESSAGES = 10;
 
 export function createSession() {
@@ -18,12 +17,8 @@ export function getHistory(sessionId) {
 export function addMessage(sessionId, role, content) {
     const history = getHistory(sessionId);
 
-    history.push({
-        role,
-        content
-    });
+    history.push({ role, content });
 
-    // Mantém somente as mensagens mais recentes
     if (history.length > MAX_MESSAGES) {
         history.splice(0, history.length - MAX_MESSAGES);
     }
@@ -31,6 +26,26 @@ export function addMessage(sessionId, role, content) {
     conversations.set(sessionId, history);
 }
 
+export function trackUsage(sessionId, usage) {
+    const current = usageBySession.get(sessionId) || {
+        promptTokens: 0,
+        completionTokens: 0
+    };
+
+    current.promptTokens += usage.promptTokens;
+    current.completionTokens += usage.completionTokens;
+
+    usageBySession.set(sessionId, current);
+}
+
+export function getUsage(sessionId) {
+    return usageBySession.get(sessionId) || {
+        promptTokens: 0,
+        completionTokens: 0
+    };
+}
+
 export function clearHistory(sessionId) {
     conversations.delete(sessionId);
+    usageBySession.delete(sessionId);
 }
