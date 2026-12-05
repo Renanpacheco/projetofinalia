@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechSupport AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        header {
+            padding: 22px;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #38bdf8;
+        }
+
+        header p {
+            margin: 8px 0 0;
+            color: #94a3b8;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .panel {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        #chat {
+            min-height: 250px;
+            max-height: 450px;
+            overflow-y: auto;
+        }
+
+        .message {
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .user {
+            background: #164e63;
+            margin-left: 40px;
+        }
+
+        .assistant {
+            background: #334155;
+            margin-right: 40px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 90px;
+            resize: vertical;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: white;
+            font-size: 15px;
+        }
+
+        button {
+            margin-top: 12px;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #0284c7;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .detail {
+            padding: 14px;
+            background: #0f172a;
+            border-radius: 8px;
+        }
+
+        .detail strong {
+            display: block;
+            color: #38bdf8;
+            margin-bottom: 6px;
+        }
+
+        .article {
+            padding: 12px;
+            margin-top: 10px;
+            background: #0f172a;
+            border-radius: 8px;
+        }
+
+        .muted {
+            color: #94a3b8;
+        }
+
+        #status {
+            margin-top: 10px;
+            color: #fbbf24;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>TechSupport AI</h1>
+        <p>Assistente inteligente para dúvidas e problemas técnicos</p>
+    </header>
+
+    <main>
+        <section class="panel">
+            <h2>Conversa</h2>
+
+            <div id="chat">
+                <div class="message assistant">
+                    Olá! Sou o TechSupport AI. Como posso ajudar com seu problema técnico?
+                </div>
+            </div>
+
+            <textarea
+                id="message"
+                placeholder="Digite sua dúvida ou problema técnico..."
+            ></textarea>
+
+            <button id="sendButton" onclick="sendMessage()">
+                Enviar mensagem
+            </button>
+
+            <div id="status"></div>
+        </section>
+
+        <section class="panel">
+            <h2>Classificação da solicitação</h2>
+            <div id="classification" class="details">
+                <p class="muted">As informações aparecerão após a primeira pergunta.</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Base de conhecimento</h2>
+            <div id="knowledge">
+                <p class="muted">Os artigos encontrados serão exibidos aqui.</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Consumo de tokens</h2>
+            <div id="tokens" class="details">
+                <p class="muted">O consumo será exibido após a primeira pergunta.</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let sessionId = null;
+
+        const chat = document.getElementById('chat');
+        const messageInput = document.getElementById('message');
+        const sendButton = document.getElementById('sendButton');
+        const statusElement = document.getElementById('status');
+
+        function addMessage(content, type) {
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            div.textContent = content;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function renderClassification(data) {
+            const container = document.getElementById('classification');
+
+            const fields = [
+                ['Categoria', data.categoria],
+                ['Assunto', data.assunto],
+                ['Intenção', data.intencao],
+                ['Prioridade', data.prioridade],
+                ['Nível', data.nivel]
+            ];
+
+            container.replaceChildren();
+
+            fields.forEach(([label, value]) => {
+                const div = document.createElement('div');
+                div.className = 'detail';
+
+                const strong = document.createElement('strong');
+                strong.textContent = label;
+
+                const span = document.createElement('span');
+                span.textContent = value ?? '-';
+
+                div.append(strong, span);
+                container.appendChild(div);
+            });
+        }
+
+        function renderKnowledge(articles) {
+            const container = document.getElementById('knowledge');
+            container.replaceChildren();
+
+            if (!articles || articles.length === 0) {
+                const p = document.createElement('p');
+                p.className = 'muted';
+                p.textContent = 'Nenhum artigo relevante encontrado.';
+                container.appendChild(p);
+                return;
+            }
+
+            articles.forEach(article => {
+                const div = document.createElement('div');
+                div.className = 'article';
+
+                const title = document.createElement('strong');
+                title.textContent = article.title || article.titulo || 'Artigo';
+
+                const description = document.createElement('p');
+                description.textContent =
+                    article.content || article.conteudo || article.description || '';
+
+                div.append(title, description);
+                container.appendChild(div);
+            });
+        }
+
+        function renderTokens(data) {
+            const container = document.getElementById('tokens');
+            container.replaceChildren();
+
+            const fields = [
+                ['Entrada na última requisição',
+                    data.lastRequest.classification.promptTokens +
+                    data.lastRequest.response.promptTokens],
+                ['Saída na última requisição',
+                    data.lastRequest.classification.completionTokens +
+                    data.lastRequest.response.completionTokens],
+                ['Entrada acumulada', data.sessionTotal.promptTokens],
+                ['Saída acumulada', data.sessionTotal.completionTokens]
+            ];
+
+            fields.forEach(([label, value]) => {
+                const div = document.createElement('div');
+                div.className = 'detail';
+
+                const strong = document.createElement('strong');
+                strong.textContent = label;
+
+                const span = document.createElement('span');
+                span.textContent = value ?? 0;
+
+                div.append(strong, span);
+                container.appendChild(div);
+            });
+        }
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+
+            if (!message) {
+                statusElement.textContent = 'Digite uma mensagem antes de enviar.';
+                return;
+            }
+
+            addMessage(message, 'user');
+            messageInput.value = '';
+            sendButton.disabled = true;
+            statusElement.textContent = 'O assistente está analisando sua pergunta...';
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message,
+                        sessionId
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.error || 'Não foi possível processar a mensagem.');
+                }
+
+                sessionId = data.sessionId;
+
+                addMessage(data.response, 'assistant');
+
+                renderClassification(data.classification);
+                renderKnowledge(data.knowledge);
+                renderTokens(data.tokenUsage);
+
+                statusElement.textContent = 'Resposta recebida com sucesso!';
+            } catch (error) {
+                addMessage('Erro: ' + error.message, 'assistant');
+                statusElement.textContent = 'Ocorreu um erro na comunicação com o servidor.';
+            } finally {
+                sendButton.disabled = false;
+                messageInput.focus();
+            }
+        }
+
+        messageInput.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
