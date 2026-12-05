@@ -1,8 +1,9 @@
+
 {
   "name": "techsupport-ai",
   "version": "1.0.0",
-  "description": "init",
-  "main": "index.js",
+  "description": "Assistente inteligente de suporte técnico com Node.js, Ollama e Llama 3.2",
+  "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js"
@@ -11,8 +12,15 @@
     "type": "git",
     "url": "git+https://github.com/Renanpacheco/projetofinalia.git"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "nodejs",
+    "inteligencia-artificial",
+    "ollama",
+    "llama",
+    "suporte-tecnico",
+    "chatbot"
+  ],
+  "author": "Renan Pacheco",
   "license": "ISC",
   "type": "module",
   "bugs": {
